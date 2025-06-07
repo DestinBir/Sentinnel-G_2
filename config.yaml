@@ -1,11 +1,11 @@
 data_paths:
-  eyes: data/raw/eyes
-  mouth: data/raw/mouth
-  noise: data/raw/noise
+  eyes: ../data/raw/eyes
+  mouth: ../data/raw/mouth
+  noise: ../data/raw/noise
 
-  output_eyes: data/processed/eyes
-  output_mouth: data/processed/mouth
-  output_noise: data/processed/noise
+  output_eyes: ../data/processed/eyes
+  output_mouth: ../data/processed/mouth
+  output_noise: ../data/processed/noise
 
 data_sources:
   # Paths to the raw data sources

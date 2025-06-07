@@ -25,3 +25,5 @@ def copy_folder_contents(src_folder, dest_folder):
         if not os.path.exists(dest_dir):
             os.makedirs(dest_dir)
         shutil.copy2(src_file, dest_file)
+
+    print("Copie terminée.")

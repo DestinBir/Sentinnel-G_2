@@ -1,0 +1,18 @@
+data_paths:
+  eyes: data/raw/eyes
+  mouth: data/raw/mouth
+  noise: data/raw/noise
+
+  output_eyes: data/processed/eyes
+  output_mouth: data/processed/mouth
+  output_noise: data/processed/noise
+
+data_input:
+  eyes: data/raw/eyes/*.png
+  mouth: data/raw/mouth/*.png
+  noise: data/raw/noise/*.png
+
+data_split:
+  train: 0.7
+  val: 0.2
+  test: 0.1

@@ -2,6 +2,13 @@ import json
 from datetime import datetime
 import yaml
 
+# loading the configuration file
+with open("../config.yaml", "r") as file:
+    CONFIG = yaml.safe_load(file)
+    
+# define the report path
+REPORT_PATH = CONFIG["report_path"]
+
 class Report:
     def __init__(self, metrics=None, params=None, notes=None, model=None):
         
@@ -11,16 +18,16 @@ class Report:
         self.created_at = datetime.now().isoformat()
         self.model = model if model is not None else ""
 
-    def save(self, filepath):
+    def save(self):
         """
+        Crée un fichier de rapport JSON dans le dossier de rapports.
+        Le nom du fichier est basé sur la date et l'heure de création et le nom.
         Sauvegarde le rapport dans un fichier JSON.
         """
-        report_dict = {
-            "model": self.model,
-            "created_at": self.created_at,
-            "metrics": self.metrics,
-            "params": self.params,
-            "notes": self.notes
-        }
-        with open(filepath, 'w', encoding='utf-8') as f:
-            json.dump(report_dict, f, ensure_ascii=False, indent=4)
+        report_filename = f"{self.created_at.replace(':', '-')}_{self.model}.json"
+        report_path = REPORT_PATH / report_filename
+        
+        with open(report_path, "w") as file:
+            json.dump(self.__dict__, file, indent=4)
+        
+        print(f"Rapport sauvegardé dans {report_path}")

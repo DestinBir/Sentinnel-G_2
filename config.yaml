@@ -24,5 +24,9 @@ drowsiness_model_params:
   batch_size: 32
   epochs: 50
   learning_rate: 0.001
+  model_name: "drowsiness_model.pth"
+
+
+  
 
 

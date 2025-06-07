@@ -10,8 +10,12 @@ class DrowsinessModel(pl.LightningModule):
         super().__init__()
         self.save_hyperparameters()
 
-        # Backbone MobileNetV2 allégé
+        # Backbone MobileNetV2 adapté pour images en niveaux de gris (1 canal)
         backbone = mobilenet_v2(pretrained=True)
+        # Remplacer la première couche pour 1 canal
+        first_conv = backbone.features[0][0]
+        backbone.features[0][0] = nn.Conv2d(1, first_conv.out_channels, kernel_size=first_conv.kernel_size,
+                                            stride=first_conv.stride, padding=first_conv.padding, bias=first_conv.bias is not None)
         self.feature_extractor = backbone.features
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
         self.dropout = nn.Dropout(0.3)
@@ -22,6 +26,9 @@ class DrowsinessModel(pl.LightningModule):
         self.f1 = F1Score(task="multiclass", num_classes=num_classes)
 
     def forward(self, x):
+        # S'assurer que l'entrée a bien 1 canal
+        if x.shape[1] != 1:
+            x = x.mean(dim=1, keepdim=True)
         x = self.feature_extractor(x)
         x = self.pool(x)
         x = x.view(x.size(0), -1)

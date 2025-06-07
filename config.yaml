@@ -7,8 +7,9 @@ data_paths:
   output_mouth: data/processed/mouth
   output_noise: data/processed/noise
 
-data_input:
-  eyes: data/raw/eyes/*.png
+data_sources:
+  # Paths to the raw data sources
+  eyes: "D:/Projets/Sentinel-G/dataset"
   mouth: data/raw/mouth/*.png
   noise: data/raw/noise/*.png
 

@@ -1,21 +1,52 @@
-import tensorflow as tf
-from tensorflow.keras.preprocessing.image import ImageDataGenerator
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout
-import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+import pytorch_lightning as pl
+from torchvision.models import mobilenet_v2
+from torchmetrics import Accuracy, F1Score
 
+class DrowsinessModel(pl.LightningModule):
+    def __init__(self, num_classes=2, l_r=1e-4):
+        super().__init__()
+        self.save_hyperparameters()
 
-drowsiness_model = Sequential([
-    Conv2D(32, (3, 3), activation='relu', input_shape=(48, 48, 1)),
-    MaxPooling2D(pool_size=(2, 2)),
-    Dropout(0.25),
+        # Backbone MobileNetV2 allégé
+        backbone = mobilenet_v2(pretrained=True)
+        self.feature_extractor = backbone.features
+        self.pool = nn.AdaptiveAvgPool2d((1, 1))
+        self.dropout = nn.Dropout(0.3)
+        self.classifier = nn.Linear(backbone.last_channel, num_classes)
 
-    Conv2D(64, (3, 3), activation='relu'),
-    MaxPooling2D(pool_size=(2, 2)),
-    Dropout(0.25),
+        # Métriques
+        self.acc = Accuracy(task="multiclass", num_classes=num_classes)
+        self.f1 = F1Score(task="multiclass", num_classes=num_classes)
 
-    Flatten(),
-    Dense(128, activation='relu'),
-    Dropout(0.5),
-    Dense(2, activation='softmax')  # Deux catégories : "yeux fermés = 0" et "yeux ouverts = 1"
-])
+    def forward(self, x):
+        x = self.feature_extractor(x)
+        x = self.pool(x)
+        x = x.view(x.size(0), -1)
+        x = self.dropout(x)
+        return self.classifier(x)
+
+    def training_step(self, batch, batch_idx):
+        x, y = batch
+        logits = self(x)
+        loss = F.cross_entropy(logits, y)
+        self.log("train_loss", loss)
+        return loss
+
+    def validation_step(self, batch, batch_idx):
+        x, y = batch
+        logits = self(x)
+        loss = F.cross_entropy(logits, y)
+        preds = logits.argmax(dim=1)
+        acc = self.acc(preds, y)
+        f1 = self.f1(preds, y)
+        self.log("val_loss", loss, prog_bar=True)
+        self.log("val_acc", acc, prog_bar=True)
+        self.log("val_f1", f1, prog_bar=True)
+
+    def configure_optimizers(self):
+        optimizer = torch.optim.AdamW(self.parameters(), lr=self.hparams.l_r)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=10)
+        return {"optimizer": optimizer, "lr_scheduler": scheduler}

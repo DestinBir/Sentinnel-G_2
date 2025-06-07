@@ -1,0 +1,55 @@
+# Fichiers Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Environnements virtuels
+.venv/
+venv/
+ENV/
+
+# Fichiers de logs et temporaires
+*.log
+*.tmp
+*.temp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Données et modèles
+/data/
+
+# Fichiers de configuration sensibles
+.env
+*.env
+
+# Fichiers générés par l'utilisateur
+*.swp
+*.swo
+
+# Dossiers cachés
+.*
+
+# Fichiers de test
+/tests/__pycache__/
+
+# Autres extensions courantes
+*.sqlite3
+*.db
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.parquet
+*.feather
+*.hdf5
+*.h5
+*.npz
+*.npy
+
+

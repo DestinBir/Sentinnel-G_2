@@ -48,7 +48,6 @@ Thumbs.db
 *.parquet
 *.feather
 *.hdf5
-*.h5
 *.npz
 *.npy
 

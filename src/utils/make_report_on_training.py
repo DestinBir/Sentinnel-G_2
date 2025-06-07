@@ -1,5 +1,6 @@
 import json
 from datetime import datetime
+import yaml
 
 class Report:
     def __init__(self, metrics=None, params=None, notes=None, model=None):

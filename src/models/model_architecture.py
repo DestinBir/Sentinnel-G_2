@@ -57,3 +57,4 @@ class DrowsinessModel(pl.LightningModule):
         optimizer = torch.optim.AdamW(self.parameters(), lr=self.hparams.l_r)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=10)
         return {"optimizer": optimizer, "lr_scheduler": scheduler}
+
